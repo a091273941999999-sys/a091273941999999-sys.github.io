@@ -102,6 +102,7 @@ textarea:focus{border-color:var(--main)}
 .why ul{margin:0;padding-inline-start:1.2em}
 .why li{margin-bottom:8px}
 #gstat{margin:4px 0 0;font-size:16px;opacity:.85}
+#gstat a{color:inherit;text-decoration:underline}
 .todo{padding:6px 20px 20px}
 .todo ul{margin:0;padding-inline-start:1.2em}
 .todo li{margin-bottom:6px}
@@ -191,7 +192,7 @@ footer{margin-top:30px;font-size:15px;opacity:.75;line-height:1.6}
 </details>
 
 <footer>
-  文字是在這支手機上檢查的。訊息裡的網址會送去 Google 的危險網站名單比對；截圖或照片會暫時送到家人的 Google 帳號辨識文字，辨識完立刻刪除。新的詐騙手法可能抓不到，就算顯示綠色，只要覺得怪怪的，一樣先打 165 或問家人。
+  文字是在這支手機上檢查的。訊息裡的網址會送去 Google 安全瀏覽（Google Safe Browsing）比對，Google 的判斷也可能有誤；截圖或照片會暫時送到家人的 Google 帳號辨識文字，辨識完立刻刪除。新的詐騙手法可能抓不到，就算顯示綠色，只要覺得怪怪的，一樣先打 165 或問家人。
 </footer>
 </main>
 
@@ -357,9 +358,10 @@ async function run(){
     if (d.matches.length) {
       r.level = 'red';
       const bad = [...new Set(d.matches.map(m => m.url))].join('、');
-      r.reasons.unshift(`Google 已經把這個網址列為詐騙或危險網站（${bad}）——絕對不要點！`);
+      r.reasons.unshift(`Google 安全瀏覽發現這個網址可能是詐騙或危險網站（${bad}）——不要點！`);
       render(r);
-      status('Google 檢查完成：發現危險網址。');
+      status('Google 檢查完成：發現可能危險的網址。');
+      $('gstat').insertAdjacentHTML('beforeend', ' <a href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noopener">此警告由 Google 提供（Advisory provided by Google）</a>');
     } else {
       status('Google 檢查完成：網址目前不在危險名單上。但新的假網站可能還沒被回報，請照上面的判斷。');
     }
