@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>防詐騙檢查</title>
+<meta name="claude:search" content="給長輩用的防詐騙檢查小工具。把 LINE、簡訊或 Email 的內容貼上，按下檢查，就會用紅、黃、綠三種顏色顯示風險和原因。大字、按鈕大，附有一鍵撥打 165 反詐騙專線和家人電話。像是一個簡易的詐騙訊息過濾器。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="防詐騙">
+<meta name="theme-color" content="#0b3d5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1a24);--ink:light-dark(#14202b,#eef3f7);--soft:light-dark(#eef4f8,#182a38);--main:#0b3d5c;--line:light-dark(#c9d6df,#2d4456);--red:#d62828;--amber:#e89b00;--green:#1f8a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Noto Sans TC","PingFang TC","Heiti TC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:0 16px 48px}
+button,textarea,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:56px}
+:focus-visible{outline:4px solid #ffb703;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--main);color:#fff;padding:28px 16px 30px}
+header div{max-width:720px;margin:0 auto}
+h1{margin:0;font-size:clamp(34px,9vw,48px);line-height:1.05;font-weight:900}
+header p{margin:10px 0 0;font-size:19px;opacity:.92}
+</style>
+<header><div>
+  <h1>這則訊息是詐騙嗎？</h1>
+  <p>把訊息貼上，或用截圖、拍照，就能檢查是不是詐騙。</p>
+</div></header>
+
+<main>
+
+<style>
+.how{background:var(--soft);border-radius:16px;padding:14px 18px;margin:18px 0 14px;font-size:18px}
+.how ol{margin:4px 0 0;padding-inline-start:1.4em}
+label.big{display:block;font-weight:700;font-size:21px;margin:4px 0 8px}
+textarea{width:100%;min-height:190px;padding:14px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font-size:20px;resize:vertical}
+textarea:focus{border-color:var(--main)}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+#check{flex:1 1 220px;background:var(--main);color:#fff;font-size:26px;font-weight:900;min-height:72px}
+#clear{flex:0 1 120px;background:var(--soft);color:var(--ink);font-size:20px;font-weight:700;border:2px solid var(--line)}
+</style>
+<div class="how">
+  <b>方法一：拷貝貼上</b>
+  <ol>
+    <li>在 LINE 或簡訊裡，<b>長按</b>那則訊息，選「<b>拷貝</b>」。</li>
+    <li>回到這裡，<b>長按</b>下面的白色框框，選「<b>貼上</b>」。</li>
+    <li>按藍色的「<b>檢查</b>」按鈕。</li>
+  </ol>
+  <p style="margin:8px 0 0">長按時請按在<b>沒有藍色網址的地方</b>，以免不小心打開連結。</p>
+  <b style="display:block;margin-top:10px">方法二：截圖或拍照（不用碰到訊息，最安全）</b>
+  <ol>
+    <li>看到可疑訊息，<b>同時按「側邊按鈕」和「音量加」</b>截圖。紙本信件或傳單可以直接拍照。</li>
+    <li>按下面綠色的「<b>用截圖或照片檢查</b>」，選那張圖。</li>
+  </ol>
+</div>
+
+<style>
+.pic{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 18px;background:#1f8a4c;color:#fff;border-radius:16px;min-height:68px;font-size:23px;font-weight:900;cursor:pointer;text-align:center;padding:8px 14px}
+.pic.busy{opacity:.6;pointer-events:none}
+.pic input{position:absolute;width:1px;height:1px;opacity:0}
+.pic:focus-within{outline:4px solid #ffb703;outline-offset:2px}
+#picNote{margin:-8px 0 16px;font-size:18px;font-weight:700;color:var(--main)}
+#picNote:empty{display:none}
+@media (prefers-color-scheme:dark){#picNote{color:#8fd3ff}}
+</style>
+<label class="pic" id="picBtn">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M9 6l1.5-2.5h3L15 6"/></svg>
+  用截圖或照片檢查
+  <input id="pic" type="file" accept="image/*">
+</label>
+<p id="picNote" aria-live="polite"></p>
+
+<label class="big" for="msg">貼上訊息內容：</label>
+<textarea id="msg" placeholder="長按這裡，選「貼上」"></textarea>
+<div class="row">
+  <button id="check" type="button">檢查</button>
+  <button id="clear" type="button">清除</button>
+</div>
+
+<style>
+#result{margin-top:22px;border-radius:20px;overflow:hidden;border:3px solid var(--line)}
+#result[hidden]{display:none}
+.verdict{padding:22px 20px;color:#fff}
+.verdict .lv{font-size:clamp(30px,8vw,40px);font-weight:900;line-height:1.1}
+.verdict .sub{font-size:20px;margin-top:8px}
+.r-red .verdict{background:var(--red)}.r-red{border-color:var(--red)!important}
+.r-amber .verdict{background:var(--amber);color:#1b1300}.r-amber{border-color:var(--amber)!important}
+.r-green .verdict{background:var(--green)}.r-green{border-color:var(--green)!important}
+.why{padding:16px 20px 6px}
+.why h2,.todo h2{font-size:21px;margin:0 0 8px}
+.why ul{margin:0;padding-inline-start:1.2em}
+.why li{margin-bottom:8px}
+#gstat{margin:4px 0 0;font-size:16px;opacity:.85}
+.todo{padding:6px 20px 20px}
+.todo ul{margin:0;padding-inline-start:1.2em}
+.todo li{margin-bottom:6px}
+</style>
+<section id="result" hidden aria-live="polite">
+  <div class="verdict"><div class="lv" id="lv"></div><div class="sub" id="sub"></div></div>
+  <div class="why"><h2>為什麼：</h2><ul id="why"></ul><p id="gstat" hidden></p></div>
+  <div class="todo"><h2>現在該怎麼做：</h2><ul id="todo"></ul></div>
+</section>
+
+<style>
+.help{margin-top:26px;display:grid;gap:12px}
+.call[hidden]{display:none!important}
+.call{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;border-radius:18px;padding:16px 20px;min-height:76px;font-weight:900;font-size:24px}
+.call small{display:block;font-weight:400;font-size:17px}
+.c165{background:var(--red);color:#fff}
+.cfam{background:var(--soft);color:var(--ink);border:3px solid var(--main)}
+.call .num{font-size:28px;white-space:nowrap}
+</style>
+<div class="help">
+  <a class="call c165" href="tel:165">
+    <span>打 165 反詐騙專線<small>免付費，24 小時有人接</small></span>
+    <span class="num">165</span>
+  </a>
+  <a class="call cfam" id="famLink" href="#" hidden>
+    <span><span id="famLabel">打給家人</span><small>問問看再決定</small></span>
+    <span class="num" id="famNum"></span>
+  </a>
+</div>
+
+<style>
+.tips{margin-top:28px}
+.tips h2{font-size:24px;margin:0 0 10px}
+.tips ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tips li{background:var(--soft);border-radius:14px;padding:12px 16px;border-inline-start:8px solid var(--red)}
+</style>
+<section class="tips">
+  <h2>記住這幾句，就不會被騙</h2>
+  <ul>
+    <li><b>不點</b>訊息裡的連結，<b>不打</b>訊息裡的電話。</li>
+    <li>警察、檢察官、法院<b>不會用 LINE 辦案</b>，也不會叫你轉帳或「監管帳戶」。</li>
+    <li>銀行<b>不會</b>叫你去 ATM「解除分期付款」。</li>
+    <li><b>驗證碼、密碼</b>誰問都不能給，包括說是兒女或朋友的人。</li>
+    <li>「換新號碼、急著借錢」→ <b>先打原本的電話</b>本人確認。</li>
+    <li>「保證賺錢、老師帶你投資」一定是詐騙。</li>
+    <li>手機<b>不要按「**21*」</b>這類代碼，<b>不要開「螢幕分享」</b>，不要下載對方給的 App。</li>
+    <li>網購賣家說要「實名認證、轉帳驗證」→ <b>一定是詐騙</b>。</li>
+    <li>和家人約好一句<b>通關密語</b>，接到「我是兒子」的電話就問密語。</li>
+    <li>存摺、提款卡<b>不能寄給任何人</b>，打工也不行。</li>
+    <li>中獎、免費送東西，卻要你先付錢或運費 → 不要理。</li>
+    <li>不小心點開連結了？<b>只要沒有輸入任何資料、沒有下載東西，直接關掉</b>就好，不用怕。如果已經輸入了，馬上打 165 和銀行。</li>
+  </ul>
+</section>
+
+<style>
+.ex{margin-top:28px}
+.ex h2{font-size:21px;margin:0 0 6px}
+.ex p{margin:0 0 10px;font-size:17px}
+.ex .row{margin-top:0}
+.ex button{flex:1 1 140px;min-height:52px;background:var(--soft);color:var(--ink);border:2px solid var(--line);font-size:18px;font-weight:700}
+</style>
+<section class="ex">
+  <h2>先練習看看</h2>
+  <p>按一下，會放一則範例訊息進去（這些是示範用的假訊息）。</p>
+  <div class="row" id="exRow"></div>
+</section>
+
+<style>
+details.set{margin-top:30px;border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+details.set summary{font-weight:700;font-size:19px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.set label{display:block;margin:12px 0 4px;font-size:18px}
+.set input{width:100%;padding:12px;font-size:20px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#saveFam{margin-top:14px;width:100%;background:var(--main);color:#fff;font-weight:700;font-size:20px}
+#saved{margin:8px 0 0;font-size:17px;color:var(--green);min-height:1.5em}
+footer{margin-top:30px;font-size:15px;opacity:.75;line-height:1.6}
+</style>
+<details class="set">
+  <summary>設定「打給家人」按鈕（子女幫忙設定）</summary>
+  <label for="famName">稱呼（例如：兒子、女兒）</label>
+  <input id="famName" type="text" placeholder="兒子">
+  <label for="famTel">電話號碼</label>
+  <input id="famTel" type="tel" inputmode="tel" placeholder="0912345678">
+  <button id="saveFam" type="button">儲存</button>
+  <p id="saved"></p>
+</details>
+
+<footer>
+  文字是在這支手機上檢查的。訊息裡的網址會送去 Google 的危險網站名單比對；截圖或照片會暫時送到家人的 Google 帳號辨識文字，辨識完立刻刪除。新的詐騙手法可能抓不到，就算顯示綠色，只要覺得怪怪的，一樣先打 165 或問家人。
+</footer>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+// 後台網址（Google Apps Script 部署後填入）
+const API = 'https://script.google.com/macros/s/AKfycbwhKwlsmtz1vFCyoI1W6_e0bMYQIZzPosxN1f_Xnzq5rSvPdp_QDkPxMlYUQlEoMh_RcA/exec';
+
+// 內建規則（沒網路時用）；有網路時會改用 Google 試算表裡的最新規則
+const DEFAULT_RULES = [{"p": "解除.{0,4}(分期|設定|扣款)|重複(扣款|訂購|下單)|誤設.{0,4}(分期|會員)|升級(成|為)?.{0,3}(VIP|會員)", "f": "i", "s": 6, "r": "說要「解除分期付款」或「重複扣款」——這是最常見的詐騙說法，銀行不會這樣要你操作。"}, {"p": "ATM|自動櫃員機|網路銀行.{0,6}操作|到.{0,4}提款機|轉帳.{0,6}(驗證|解除|保證金)", "f": "i", "s": 5, "r": "要你去 ATM 或用網路銀行「操作」——正規單位不會這樣要求。"}, {"p": "(地檢署|檢察官|法院|警察局|刑事警察|調查局|偵查隊|金管會).{0,40}|監管帳戶|偵查不公開|涉嫌洗錢|人頭帳戶|通緝|拘票", "f": "", "s": 5, "r": "自稱警察、檢察官或法院，或提到「監管帳戶、洗錢」——公家單位不會用 LINE 或簡訊辦案，更不會要你交錢。"}, {"p": "驗證碼|認證碼|OTP|簡訊碼|動態密碼|密碼給我|提供.{0,4}密碼", "f": "i", "s": 5, "r": "跟你要驗證碼或密碼——誰問都不能給。"}, {"p": "遊戲點數|點數卡|GASH|MyCard|超商.{0,4}(代碼|代碼繳費|買點)|去.{0,3}超商.{0,6}(買|繳)", "f": "i", "s": 5, "r": "叫你去超商買點數或繳代碼——這是騙錢的常見手法。"}, {"p": "保證(獲利|賺|收益|報酬)|穩賺|零風險|高報酬|飆股|內線|老師.{0,6}(帶|報|指導)|投資.{0,4}(群組|社團|老師)|每天.{0,4}(賺|收益)|月入.{0,3}(萬|十萬)|虛擬(貨幣|幣)|USDT", "f": "i", "s": 5, "r": "「保證賺錢、老師帶你投資」——真正的投資沒有保證賺的，這是假投資詐騙。"}, {"p": "猜猜我是誰|我換(了)?(號碼|手機|LINE)|新(的)?(號碼|LINE)|加(我)?(新的)?LINE|換.{0,2}帳號", "f": "i", "s": 4, "r": "說自己換號碼或換 LINE——常是假冒親友，要先打原本的電話確認。"}, {"p": "借(我)?.{0,4}(錢|萬)|急用|周轉|週轉|先匯|幫我匯|幫忙(匯|轉)", "f": "", "s": 4, "r": "急著要錢或請你匯款——一定要先用原本的電話打給本人確認。"}, {"p": "中獎|得獎|恭喜(您|你)|抽中|領取.{0,6}(獎|金|禮)|獎金|免費領|紅包", "f": "", "s": 3, "r": "說你中獎或可以領錢——沒參加的抽獎不會中獎。"}, {"p": "退稅|補助(款)?|津貼|普發|振興|紓困|退費|退款", "f": "", "s": 3, "r": "說可以領退稅、補助或退款——政府和公司不會用簡訊連結叫你填資料領錢。"}, {"p": "(包裹|貨件|貨物).{0,15}(無法|失敗|異常|退回|地址|補繳|暫停)|配送(失敗|異常)|地址(不完整|錯誤|有誤)|補繳.{0,4}(運費|關稅)|無法(投遞|配送)|海關.{0,10}(稅|費|扣)", "f": "", "s": 3, "r": "說包裹送不到要補資料或補運費——常見的假物流詐騙。"}, {"p": "帳(戶|號)(異常|凍結|停用|被盜|鎖定)|(將|即將|會)被?(停用|凍結|關閉|註銷)|重新(驗證|認證|綁定|登入)|更新.{0,4}(資料|資訊)|身分驗證", "f": "", "s": 3, "r": "說帳戶有問題、要重新驗證——這是騙你輸入帳號密碼的手法。"}, {"p": "罰單|罰鍰|監理(站|所)|欠費|逾期(未繳|繳費)|停(水|電)|(電費|水費|通行費|ETC).{0,8}(逾期|未繳|欠|停|補繳)|健保(卡)?(停用|異常)", "f": "i", "s": 3, "r": "說你有罰單或欠費要繳——監理站和水電公司不會傳連結叫你線上繳。"}, {"p": "立即|馬上|盡快|今日內|今天內|24\\s*小時|即日起|最後(通知|期限)|逾時|否則|限時|名額有限|倒數", "f": "", "s": 2, "r": "一直催你「馬上、今天內、否則」——騙子會催你，不讓你有時間想。"}, {"p": "點(擊|選|此|這裡|以下)|請點|連結|網址|登入", "f": "", "s": 1, "r": "叫你點連結或登入。"}, {"p": "不要(告訴|跟|讓).{0,6}(別人|家人|任何人|銀行)|保密|偵查不公開", "f": "", "s": 4, "r": "叫你保密、不要跟家人或銀行說——這是詐騙一定會說的話。"}, {"p": "匯款|轉帳|付款|繳費|保證金|手續費|解凍費|稅金", "f": "", "s": 2, "r": "提到匯款、轉帳或要先付費用。"}, {"p": "寂寞|交個朋友|認識一下|單身|軍醫|工程師在國外|聯合國|維和部隊|石油平台|戰地", "f": "", "s": 2, "r": "陌生人突然來交朋友——常是感情詐騙的開頭。"}, {"p": "\\*\\*?21\\*|＊＊?21＊|來電轉(接|移)|設定.{0,4}轉接|##002#", "f": "", "s": 9, "r": "叫你在手機按「**21*」或設定來電轉接——這會把你所有來電轉給騙子，銀行的確認電話也會被他們接走。千萬不要按！"}, {"p": "(螢幕|畫面|屏幕)(分享|共享)|(分享|共享)(螢幕|畫面)|遠端(協助|控制|操作)|AnyDesk|TeamViewer|RustDesk|下載.{0,6}(APP|App|app|軟體|程式).{0,10}(客服|協助|操作|驗證|領取)", "f": "", "s": 9, "r": "叫你開「螢幕分享」或下載遠端軟體——騙子會看到你的銀行密碼和驗證碼，直接把錢轉走。千萬不要開！"}, {"p": "實名(制)?(認證|驗證)|轉帳驗證|金流(驗證|認證|簽署|協議|異常)|簽署.{0,6}(協議|金流)|開通.{0,6}(金流|收款|賣貨便|安全交易)|賣場(未|沒有)?(認證|驗證)|帳戶(未|沒有)(認證|驗證)", "f": "", "s": 6, "r": "說要做「實名認證、轉帳驗證、開通金流」——正規網購平台不會叫你轉帳來驗證，這是假網購最常見的話術。"}, {"p": "(加|聯繫|聯絡|轉接|轉給).{0,8}(客服|專員)|金融專員|銀行專員|藍新|綠界|第三方支付", "f": "", "s": 3, "r": "叫你加「客服」或「金融專員」的 LINE——真的客服不會用私人 LINE 處理退款或付款。"}, {"p": "訂單(已)?成立|訂單.{0,6}(查詢|進度)|查詢.{0,4}訂單", "f": "", "s": 1, "r": "提到訂單和查詢連結。"}, {"p": "非本人(消費|下單|購買|操作|登入)|無卡分期|先買後付|授權失敗|(重新|自動)(嘗試)?扣款|異常(登入|消費)|盜刷|取消(訂單|交易|付款)", "f": "", "s": 4, "r": "說有人冒用你下單、刷卡或異常登入——這叫「幽靈訂單」，是要嚇你點連結或加假客服。"}, {"p": "(免費|結緣|贈送|送你|白送|0元|零元).{0,15}運費|只(要|需)(付|支付)?.{0,4}運費|運費.{0,6}(即可|就好|就能)", "f": "", "s": 4, "r": "「免費送東西，只要付運費」——常是騙你輸入卡號，或接著叫你開螢幕分享。"}, {"p": "(讓|轉)票|轉讓.{0,4}(票|門票)|演唱會.{0,10}(票|門票|座位)|原價(轉|讓)|代(購|搶).{0,4}(票|門票)", "f": "", "s": 3, "r": "網路上讓票、代搶門票——很多是先收錢不給票，一定要用官方轉票管道。"}, {"p": "一折出清|(1|一)折.{0,4}(清倉|拍賣|出清)|租約到期.{0,8}(出清|拍賣)|倒閉.{0,6}(拍賣|出清|清倉)|結束營業.{0,6}(出清|拍賣)", "f": "", "s": 4, "r": "「一折出清、租約到期大拍賣」——常是盜用真實店家名字的假貼文。"}, {"p": "發票.{0,8}(中獎|兌獎|領獎)|(兌|領)獎.{0,8}(連結|網址|登入|輸入)", "f": "", "s": 4, "r": "發票中獎要你點連結領獎——財政部不會這樣通知，要自己到官方 App 或超商兌獎。"}, {"p": "留言.{0,8}抽|抽獎.{0,8}(中|得)|(中獎|得獎).{0,15}(認證|驗證|資料|運費|手續費|稅)", "f": "", "s": 4, "r": "中獎後還要你認證、付稅金或手續費——真的中獎不用先付錢。"}, {"p": "免費.{0,6}(遊戲幣|點數|鑽石|皮膚|寶物|裝備)|(遊戲|手遊).{0,6}(福利|獎勵|禮包).{0,10}(領|送)", "f": "", "s": 4, "r": "「免費送遊戲幣或點數」——常是騙小孩給出手機號碼和驗證碼。"}, {"p": "(醫院|診所|藥局|健保署).{0,20}(冒用|冒名|盜領|證件|管制藥)|管制藥品|證件(被|遭)(冒用|盜用)|(視訊|線上|電話)(做)?筆錄|書記官|(身分|資料)(被|遭)盜用.{0,10}(調查|配合)", "f": "", "s": 6, "r": "說你的證件被冒用、要做視訊筆錄——這是假醫院接著假警察的詐騙，警察不會用視訊辦案。"}, {"p": "刷單|做任務.{0,6}(賺|返)|按讚.{0,4}(賺|領)|收購.{0,4}(帳戶|存摺|提款卡|金融卡|簿子)|(出租|出借|租借).{0,4}(帳戶|存摺|提款卡)|寄.{0,6}(存摺|提款卡|金融卡)|代(收|領).{0,4}(款|錢|包裹)|日領.{0,4}(現金|萬|千)|高薪.{0,6}(輕鬆|免經驗|在家)|在家.{0,4}(工作|兼職).{0,6}(高薪|日領|月入)", "f": "", "s": 6, "r": "「輕鬆高薪打工、刷單、出借存摺提款卡」——你會變成幫騙子收錢的人，要負法律責任。"}, {"p": "免(審核|照會|保人|聯徵)|黑戶|信用(不良|瑕疵).{0,6}(可|也能|照|都)|(先|預)(付|繳).{0,8}(手續費|保證金|利息|代辦費|開辦費)|撥款.{0,6}(前|需|要).{0,6}(費|繳)", "f": "", "s": 5, "r": "「免審核也能貸款，但要先付手續費」——正規銀行不會先收錢才放款。"}, {"p": "(沒|不用|免|無法).{0,4}看房|看房.{0,8}(訂金|先匯)|先(付|匯|轉).{0,4}(訂金|押金)|房東.{0,8}(國外|出國|外地|不在)|鑰匙.{0,6}(寄|郵寄)", "f": "", "s": 4, "r": "沒看到房子就要你先匯訂金——常見的假租屋詐騙。"}, {"p": "(認養|送養|領養|免費送).{0,30}(運費|疫苗費|保證金|托運|籠子|保險費)|(狗|貓|寵物|毛小孩).{0,15}(運費|托運費)", "f": "", "s": 5, "r": "認養寵物卻要先付運費、疫苗費——常是假認養詐騙。"}, {"p": "準備.{0,8}(萬|現金).{0,15}(領取|取貨|提貨|收貨)|(領取|提貨|取貨|收貨).{0,10}(保證金|稅金|押金)", "f": "", "s": 5, "r": "要你先準備一大筆錢才能「領貨、提貨」——這是兩段式詐騙，前面買的東西多半也是假的。"}, {"p": "(名人|藝人|主持人|教授|財經專家|股神|知名|首富|專家).{0,10}(推薦|代言|帶你|親授|分享|揭秘)", "f": "", "s": 3, "r": "用名人名義推薦投資或保健品——網路上的名人代言廣告很多是假冒的。"}, {"p": "幫(忙|我|孩子|小孩|女兒|兒子)?.{0,4}投(一)?票|投票.{0,6}(連結|網址|活動)|(幫|替).{0,6}按讚|參加.{0,8}比賽.{0,8}(投票|按讚)", "f": "", "s": 4, "r": "「幫忙投票、幫孩子按讚」——點進去會被騙輸入 LINE 帳密和認證碼，帳號就被盜走了。"}, {"p": "(LINE|賴).{0,6}(帳號|密碼|認證碼|綁定)|(輸入|填寫).{0,6}(手機號碼|門號).{0,8}(認證|驗證)", "f": "i", "s": 4, "r": "要你輸入 LINE 帳號、密碼或手機認證碼——輸入後帳號會被盜。"}, {"p": "(寄|送).{0,8}(包裹|禮物|箱子|黃金|現金).{0,25}(手續費|關稅|運費|保證金|清關)|(軍醫|維和|聯合國|石油平台).{0,40}(錢|費|匯)", "f": "", "s": 4, "r": "網路上認識的人說要寄禮物或包裹給你，卻要你先付手續費——這是感情詐騙。"}, {"p": "(健康食品|保健品|特效藥|祖傳|秘方|神藥).{0,15}(治|根治|保證|有效)|(推銷|推薦).{0,6}藥", "f": "", "s": 3, "r": "推銷保證有效的藥或保健品——常是高價假藥，也可能接著要你付更多錢。"}];
+
+function compile(list){
+  const out = [];
+  for (const x of list) { try { out.push([new RegExp(x.p, x.f || ''), Number(x.s) || 1, String(x.r)]); } catch (e) {} }
+  return out;
+}
+let RULES = compile(DEFAULT_RULES);
+try {
+  const cached = JSON.parse(localStorage.getItem('rules_v1') || 'null');
+  if (cached && cached.length > 10) RULES = compile(cached);
+} catch (e) {}
+async function refreshRules(){
+  if (!API || !navigator.onLine) return;
+  try {
+    const res = await fetch(API + '?action=rules', {cache: 'no-store'});
+    const d = await res.json();
+    if (d.ok && d.rules && d.rules.length > 10) {
+      RULES = compile(d.rules);
+      try { localStorage.setItem('rules_v1', JSON.stringify(d.rules)); } catch (e) {}
+    }
+  } catch (e) {}
+}
+
+const SHORT = ['bit.ly','reurl.cc','tinyurl.com','lihi.cc','lihi1.cc','lihi2.cc','lihi.io','pse.is','ppt.cc','t.ly','is.gd','goo.gl','cutt.ly','rb.gy','shorturl.at','t.co','ow.ly','s.yam.com','tny.im','b23.tv','u.to','x.gd','v.gd','0rz.tw','risu.io'];
+const BADTLD = /\.(top|xyz|cc|vip|shop|icu|buzz|club|site|online|live|life|fun|cyou|sbs|cfd|rest|bond|win|loan|click|link|work|info|asia|today|store|vin|mom|lol|monster|pw|tk|ml|ga|cf|gq)$/i;
+const BRANDS = [
+  [/蝦皮|shopee/i, /(^|\.)shopee\.(tw|com)$/i, '蝦皮'],
+  [/郵局|中華郵政|chunghwa\s*post/i, /(^|\.)post\.gov\.tw$/i, '中華郵政'],
+  [/黑貓|宅急便/, /(^|\.)t-cat\.com\.tw$/i, '黑貓宅急便'],
+  [/監理|交通部|公路(總)?局/, /\.gov\.tw$/i, '監理單位'],
+  [/台電|台灣電力/, /(^|\.)taipower\.com\.tw$/i, '台電'],
+  [/健保/, /(^|\.)nhi\.gov\.tw$/i, '健保署'],
+  [/國稅局|財政部|退稅/, /\.gov\.tw$/i, '財政部'],
+  [/LINE\s*(官方|團隊|安全)/i, /(^|\.)line\.me$|(^|\.)linecorp\.com$/i, 'LINE'],
+  [/Apple|蘋果|iCloud/i, /(^|\.)apple\.com$|(^|\.)icloud\.com$/i, 'Apple'],
+  [/momo/i, /(^|\.)momoshop\.com\.tw$/i, 'momo'],
+  [/PChome/i, /(^|\.)pchome\.com\.tw$/i, 'PChome'],
+  [/ETC|遠通/i, /(^|\.)fetc\.net\.tw$/i, '遠通電收']
+];
+
+function hostsOf(t){
+  const out = [];
+  const re = /\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s，。、）)」]*)?|https?:\/\/\d{1,3}(?:\.\d{1,3}){3}[^\s]*)/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    let raw = m[1];
+    if (/@/.test(t.slice(Math.max(0, m.index - 1), m.index))) continue; // email 地址的網域部分
+    let h = raw.replace(/^https?:\/\//i, '').split(/[\/:?#]/)[0].toLowerCase();
+    if (!/\./.test(h)) continue;
+    out.push(h);
+  }
+  return [...new Set(out)];
+}
+
+function check(text){
+  const reasons = [];
+  let score = 0;
+  const add = (s, r) => { score += s; if (!reasons.includes(r)) reasons.push(r); };
+  const t = text.normalize('NFKC');
+
+  for (const [re, s, r] of RULES) { re.lastIndex = 0; if (re.test(t)) add(s, r); }
+
+  // 連結
+  const hosts = hostsOf(t);
+  for (const h of hosts) {
+    if (SHORT.some(d => h === d || h.endsWith('.' + d))) add(4, `有「短網址」（${h}）——看不出真正會連到哪裡，詐騙最愛用。`);
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) add(5, `連結是一串數字（${h}），不是正常網站。`);
+    if (/xn--/.test(h)) add(5, `連結用了偽裝的特殊文字（${h}），是仿冒網站的手法。`);
+    if (BADTLD.test(h)) add(3, `連結的網址結尾很少見（${h}），常被拿來做假網站。`);
+    if ((h.match(/-/g) || []).length >= 2) add(2, `連結的網址有很多「-」符號（${h}），常是仿冒網站。`);
+  }
+  if (hosts.length) {
+    for (const [brand, ok, name] of BRANDS) {
+      if (brand.test(t) && !hosts.some(h => ok.test(h))) add(5, `自稱是「${name}」，但連結不是${name}的官方網站——很可能是假冒的。`);
+    }
+    if (/政府|公所|國稅|健保|監理|警察|地檢/.test(t) && !hosts.every(h => /\.gov\.tw$/.test(h))) add(4, '提到政府單位，但連結不是政府網站（政府網站結尾都是 .gov.tw）。');
+  }
+
+  // 電話
+  const intl = t.match(/(?:\+|00)\s?(\d{1,3})[\s-]?\d[\d\s-]{6,}/g) || [];
+  for (const n of intl) {
+    const code = n.replace(/^(\+|00)\s?/, '').match(/^\d{1,3}/)[0];
+    if (code.startsWith('886')) continue;
+    const named = {'84':'越南','86':'中國','855':'柬埔寨','63':'菲律賓','60':'馬來西亞','66':'泰國','62':'印尼','95':'緬甸','852':'香港','1':'美國／加拿大','44':'英國','234':'奈及利亞'};
+    const k = Object.keys(named).sort((a,b)=>b.length-a.length).find(c => code.startsWith(c));
+    add(3, `有國外電話號碼（${n.trim()}${k ? '，' + named[k] : ''}）——不要回撥。`);
+  }
+  if (/\+?886\s?9|09\d{2}[\s-]?\d{3}[\s-]?\d{3}/.test(t) && /(撥打|來電|致電|聯絡|客服|專員|回電)/.test(t)) add(2, '叫你打訊息裡的電話——要查電話，請自己去官方網站或 165 確認。');
+  if (/LINE\s*ID|@[a-z0-9._-]{3,}|line\.me\/ti\/p|加入(群組|社群)/i.test(t)) add(2, '叫你加 LINE 好友或群組——騙子會把你帶到他們的群組裡。');
+
+  // 組合加重：連結＋催促＋要錢/帳戶
+  if (hosts.length && /(立即|今日內|24\s*小時|否則|逾期|停用)/.test(t)) score += 2;
+
+  let level = score >= 6 ? 'red' : score >= 3 ? 'amber' : 'green';
+  return { level, score, reasons };
+}
+
+const TEXT = {
+  red:   ['很可能是詐騙！', '不要點連結、不要回電話、不要轉帳。'],
+  amber: ['要小心', '有幾個地方像詐騙，先確認再說。'],
+  green: ['目前沒看到明顯的詐騙特徵', '但還是不要隨便給個人資料或轉帳。']
+};
+const TODO = {
+  red: ['什麼都不要點、不要回覆，直接刪除或封鎖。', '如果已經點了連結、給了資料或轉了錢，馬上打 165，並打給銀行。', '不確定就打給家人問問看。'],
+  amber: ['先不要點連結，也不要打訊息裡的電話。', '要確認的話，自己打官方客服電話（從官方網站或卡片背面找），或打 165 問。', '涉及錢的事，一定先問家人。'],
+  green: ['如果對方要錢、要密碼或驗證碼，還是一律拒絕。', '覺得怪怪的，就打 165 或問家人。']
+};
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function urlsOf(t){
+  const re = /((?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s，。、）)」]*)?)/gi;
+  const out = []; let m;
+  while ((m = re.exec(t))) {
+    if (/@/.test(t.slice(Math.max(0, m.index - 1), m.index))) continue;
+    out.push(m[1]);
+  }
+  return [...new Set(out)].slice(0, 20);
+}
+
+function render(r){
+  const box = $('result');
+  box.className = 'r-' + r.level;
+  $('lv').textContent = TEXT[r.level][0];
+  $('sub').textContent = TEXT[r.level][1];
+  $('why').innerHTML = (r.reasons.length ? r.reasons : ['沒有找到常見的詐騙說法。']).map(x => `<li>${esc(x)}</li>`).join('');
+  $('todo').innerHTML = TODO[r.level].map(x => `<li>${esc(x)}</li>`).join('');
+  box.hidden = false;
+}
+
+function status(msg){ $('gstat').textContent = msg; $('gstat').hidden = !msg; }
+
+let runId = 0;
+async function run(){
+  const text = $('msg').value.trim();
+  if (!text) { $('msg').focus(); return; }
+  const id = ++runId;
+  const r = check(text);
+  status('');
+  render(r);
+  $('result').scrollIntoView({behavior:'smooth', block:'start'});
+  const urls = urlsOf(text.normalize('NFKC'));
+  if (!urls.length) return;
+  if (!API || !navigator.onLine) { status('沒有網路，這次只用文字規則檢查網址。'); return; }
+  status('正在請 Google 檢查訊息裡的網址…');
+  try {
+    const res = await fetch(API, {method:'POST', body: JSON.stringify({action:'url', urls})});
+    const d = await res.json();
+    if (id !== runId) return;
+    if (!d.ok) throw new Error(d.error);
+    if (d.matches.length) {
+      r.level = 'red';
+      const bad = [...new Set(d.matches.map(m => m.url))].join('、');
+      r.reasons.unshift(`Google 已經把這個網址列為詐騙或危險網站（${bad}）——絕對不要點！`);
+      render(r);
+      status('Google 檢查完成：發現危險網址。');
+    } else {
+      status('Google 檢查完成：網址目前不在危險名單上。但新的假網站可能還沒被回報，請照上面的判斷。');
+    }
+  } catch (e) {
+    if (id === runId) status('Google 網址檢查暫時連不上，這次只用文字規則判斷。');
+  }
+}
+
+// 截圖／拍照 → 縮小 → 送後台辨識文字
+function shrink(file){
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('讀不到這張圖片')); };
+    img.src = url;
+  });
+}
+$('pic').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const note = $('picNote');
+  if (!API || !navigator.onLine) { note.textContent = '圖片辨識需要網路，請連上網路後再試，或改用「拷貝貼上」。'; return; }
+  note.textContent = '正在辨識圖片裡的字，大約 5～15 秒，請稍等…';
+  $('picBtn').classList.add('busy');
+  try {
+    const image = await shrink(f);
+    const res = await fetch(API, {method:'POST', body: JSON.stringify({action:'ocr', image})});
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.error);
+    const text = (d.text || '').trim();
+    if (text.length < 4) { note.textContent = '看不清楚圖片裡的字。請把字拍清楚、拍完整，或改用截圖再試一次。'; return; }
+    $('msg').value = text;
+    note.textContent = '已經把圖片裡的字放到上面的框框，正在檢查…';
+    await run();
+    note.textContent = '';
+  } catch (err) {
+    note.textContent = '圖片辨識失敗，請再試一次，或改用「拷貝貼上」。';
+  } finally {
+    $('picBtn').classList.remove('busy');
+  }
+});
+
+refreshRules();
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+$('check').addEventListener('click', run);
+$('clear').addEventListener('click', () => { $('msg').value = ''; $('result').hidden = true; $('msg').focus(); });
+
+const EXAMPLES = [
+  ['假網購實名認證', '您好，您下單的芒果因賣場未完成實名認證無法出貨，請加客服LINE，依指示操作網路銀行完成轉帳驗證，驗證完金額會退回。'],
+  ['解除分期', '您好，這裡是購物網客服，系統誤將您設定為分期付款會員，每月會重複扣款，請依銀行專員指示到ATM解除分期。'],
+  ['幽靈訂單', '【綠界科技】您的訂單已成立：Apple iPhone 17 256G 金額$28,500 無卡分期。如非本人下單，請立即點擊 https://ecpay-order-check.cc/q 查詢訂單進度取消交易。'],
+  ['假Apple', 'Apple ID 通知：您的帳號購買遊戲虛寶 NT$60,000 信用卡授權失敗，系統將自動重新扣款。如非本人消費請加入 Apple 客服 LINE：@apple-tw-help'],
+  ['假包裹', '【中華郵政】您的包裹因地址不完整無法投遞，請於24小時內點擊 https://post-tw-delivery.top/a8 更新地址並補繳運費30元，否則將退回。'],
+  ['假發票中獎', '【財政部】恭喜您的雲端發票中獎 1,000 元，請於今日內至 https://einvoice-gov.vip/prize 輸入信用卡資料領獎。'],
+  ['假罰單', '【監理服務網】您有一筆交通罰鍰逾期未繳，請於3日內至 https://mvdis-pay.xyz 線上繳納，否則將吊扣駕照。'],
+  ['帳戶異常', '【國泰世華】您的帳戶異常將被凍結，請立即至 https://bit.ly/3cathay 重新驗證身分。'],
+  ['換號借錢', '爸，我換新的LINE了，舊的不用了。我現在急用，可以先幫我匯5萬嗎？晚上還你，先不要跟媽說。'],
+  ['幫忙投票', '阿姨幫我女兒投一票好嗎🙏 她參加繪畫比賽，點這個連結用LINE登入就可以投票了 https://vote-kids.click/no18'],
+  ['假檢警', '這裡是台北地檢署，您的帳戶涉嫌洗錢，案件偵查不公開，請勿告訴家人，需將存款移至監管帳戶配合調查。'],
+  ['假醫院轉接', '這裡是門諾醫院，您的健保卡證件遭冒用盜領管制藥品，等一下會由警察和書記官跟您做視訊筆錄。請先在手機撥號畫面輸入 **21* 加上這支號碼，方便我們聯絡您。'],
+  ['留言抽獎', '恭喜您！您參加的留言抽手機活動中獎了🎉 請加LINE完成實名認證並支付稅金500元即可寄出。'],
+  ['結緣品運費', '免費送結緣品，只要付運費38元就好！付款時請開啟螢幕分享，客服會協助您操作。'],
+  ['一折出清', '老店租約到期一折出清！相機鏡頭全面1折清倉，私訊加LINE匯款保留。'],
+  ['假投資', '恭喜您入選本期VIP投資群組！老師每日報飆股，保證獲利月入十萬，名額有限，立即加LINE ID：@stock888'],
+  ['感情詐騙', '您好，我是在敘利亞的聯合國軍醫，很寂寞，想認識一下妳。我有一筆包裹要寄給妳，需要妳先幫忙付手續費。'],
+  ['兩段式', '您先前購買的保健藥品已到海關，需準備200萬現金保證金才能提貨，請盡快準備。'],
+  ['假租屋', '房子還在喔！我人在國外沒辦法帶看房，你先匯訂金一萬，我把鑰匙郵寄給你。'],
+  ['假認養', '柴犬寶寶免費送養，只需支付托運費和疫苗費3500元，匯款後馬上寄出。'],
+  ['讓票', '演唱會門票原價轉讓，搖滾區兩張，先匯款我就寄票，名額有限！'],
+  ['假打工', '在家兼職高薪日領現金！只要按讚做任務就能賺，另外收購存摺提款卡，每本月租2萬。'],
+  ['假貸款', '免審核、免照會，信用不良也能貸！撥款前需先繳代辦手續費5000元。'],
+  ['遊戲幣', '免費送遊戲幣和限定皮膚！加LINE輸入手機號碼並提供驗證碼截圖就能領取。'],
+  ['名人代言', '知名財經專家親授選股秘訣，加入群組免費領飆股，保證獲利！'],
+  ['正常：家人', '媽，我今天晚上七點左右到家，要不要幫你買便當？'],
+  ['正常：出貨通知', '【蝦皮購物】您的訂單已出貨，可至 https://shopee.tw 查看物流進度。'],
+  ['正常：朋友', '週日要不要一起去吃飯？記得帶傘，好像會下雨。']
+];
+$('exRow').innerHTML = EXAMPLES.map((e,i) => `<button type="button" data-i="${i}">${esc(e[0])}</button>`).join('');
+$('exRow').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('msg').value = EXAMPLES[+b.dataset.i][1];
+  run();
+});
+
+// 家人電話
+function showFam(){
+  let name = '', tel = '';
+  try { name = localStorage.getItem('fam_name') || ''; tel = localStorage.getItem('fam_tel') || ''; } catch (e) {}
+  if (!$('famName').value) $('famName').value = name;
+  if (!$('famTel').value) $('famTel').value = tel;
+  const link = $('famLink');
+  if (tel) {
+    link.href = 'tel:' + tel.replace(/[^\d+]/g, '');
+    $('famLabel').textContent = '打給' + (name || '家人');
+    $('famNum').textContent = tel;
+    link.hidden = false;
+  } else link.hidden = true;
+}
+$('saveFam').addEventListener('click', () => {
+  const name = $('famName').value.trim(), tel = $('famTel').value.trim();
+  try {
+    localStorage.setItem('fam_name', name);
+    localStorage.setItem('fam_tel', tel);
+    $('saved').textContent = tel ? '已儲存，上面會出現「打給' + (name || '家人') + '」按鈕。' : '已清除家人電話。';
+  } catch (e) {
+    $('saved').textContent = '這支手機無法儲存，請改用手機的聯絡人。';
+  }
+  showFam();
+});
+showFam();
+}
+</script>
+</body>
+</html>
